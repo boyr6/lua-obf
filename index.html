@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lua Guard | Advanced Roblox Obfuscator</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --bg-dark: #020617;
+            --panel-bg: rgba(15, 23, 42, 0.8);
+            --accent-primary: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #e2e8f0;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(34, 211, 238, 0.1) 0%, transparent 50%);
+        }
+
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #0891b2 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .loader {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .feature-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            background: rgba(30, 41, 59, 0.6);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-white/5 bg-slate-950/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-shield-halved text-blue-500 text-2xl"></i>
+                <span class="text-xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent tracking-tight">Lua Guard</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+                <a href="#features" class="hover:text-blue-400 transition-colors">Features</a>
+                <a href="#editor" class="hover:text-blue-400 transition-colors">Obfuscator</a>
+                <a href="#" class="hover:text-blue-400 transition-colors">Documentation</a>
+                <div class="flex items-center gap-2 bg-slate-900 px-3 py-1 rounded-full border border-white/5">
+                    <span class="status-dot animate-pulse"></span>
+                    <span class="text-[11px] uppercase tracking-wider text-slate-300">Engine Stable</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-12 space-y-20">
+        <!-- Hero Section -->
+        <section class="text-center space-y-6 max-w-3xl mx-auto">
+            <h1 class="text-5xl md:text-6xl font-black text-white leading-tight">
+                Secure Your <span class="text-blue-500">Roblox</span> Scripts Like Never Before.
+            </h1>
+            <p class="text-lg text-slate-400">
+                Lua Guard is an advanced obfuscator specifically engineered for the Roblox Luau engine. 
+                Protect your intellectual property from decompilers and visual theft.
+            </p>
+            <div class="flex justify-center gap-4">
+                <a href="#editor" class="btn-primary px-8 py-3 rounded-lg font-bold">Start Obfuscating</a>
+                <a href="#features" class="bg-slate-800 hover:bg-slate-700 px-8 py-3 rounded-lg font-bold border border-white/5 transition-colors">Learn More</a>
+            </div>
+        </section>
+
+        <!-- Main Editor -->
+        <section id="editor" class="grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-mt-24">
+            <!-- Controls -->
+            <aside class="lg:col-span-3 space-y-6">
+                <div class="glass-panel rounded-2xl p-6">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-blue-400 mb-6 flex items-center gap-2">
+                        <i class="fas fa-sliders"></i>
+                        Configuration
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div class="space-y-4">
+                            <label class="flex items-center justify-between group cursor-pointer">
+                                <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Variable Shadowing</span>
+                                <div class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="varRename" class="sr-only peer" checked>
+                                    <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                                </div>
+                            </label>
+
+                            <label class="flex items-center justify-between group cursor-pointer">
+                                <span class="text-sm text-slate-300 group-hover:text-white transition-colors">String Byte-Encoding</span>
+                                <div class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="stringEncode" class="sr-only peer" checked>
+                                    <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                                </div>
+                            </label>
+
+                            <label class="flex items-center justify-between group cursor-pointer">
+                                <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Hex Numbering</span>
+                                <div class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="numHex" class="sr-only peer" checked>
+                                    <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                                </div>
+                            </label>
+
+                            <label class="flex items-center justify-between group cursor-pointer">
+                                <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Advanced Wrapper</span>
+                                <div class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="wrapper" class="sr-only peer" checked>
+                                    <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                                </div>
+                            </label>
+
+                            <div class="pt-4 border-t border-white/5">
+                                <label class="flex items-center justify-between group cursor-pointer">
+                                    <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Minify (One Line)</span>
+                                    <div class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="minify" class="sr-only peer" checked>
+                                        <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button id="obfuscateBtn" class="w-full btn-primary py-4 rounded-xl font-bold flex items-center justify-center gap-2 group">
+                            <span id="btnText">OBFUSCATE SCRIPT</span>
+                            <div id="loader" class="loader hidden"></div>
+                            <i id="btnIcon" class="fas fa-bolt text-yellow-400 group-hover:animate-pulse"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">Script Stats</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-400">Characters:</span>
+                            <span id="statChars" class="text-blue-400 font-mono">0</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-400">Security Rank:</span>
+                            <span id="statComplexity" class="text-emerald-400 font-bold">Standard</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Editor Pane -->
+            <div class="lg:col-span-9 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 h-[650px]">
+                    <!-- Input -->
+                    <div class="flex flex-col h-full bg-slate-950/40 rounded-2xl border border-white/5 overflow-hidden">
+                        <div class="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-slate-900/40">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-code text-blue-400 text-xs"></i>
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Input Source</span>
+                            </div>
+                            <div class="flex gap-4">
+                                <button id="sampleBtn" class="text-[10px] font-bold text-slate-500 hover:text-blue-400 transition-colors uppercase">Sample</button>
+                                <button id="clearBtn" class="text-[10px] font-bold text-slate-500 hover:text-red-400 transition-colors uppercase">Clear</button>
+                            </div>
+                        </div>
+                        <textarea id="codeInput" 
+                            class="flex-grow bg-transparent p-6 text-sm code-font text-slate-300 focus:outline-none resize-none custom-scrollbar"
+                            placeholder="-- Paste your Roblox Luau script here...&#10;print('Hello Roblox!')"
+                            spellcheck="false"></textarea>
+                    </div>
+
+                    <!-- Output -->
+                    <div class="flex flex-col h-full bg-slate-950/40 rounded-2xl border border-white/5 overflow-hidden">
+                        <div class="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-slate-900/40">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-lock text-emerald-400 text-xs"></i>
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Obfuscated Code</span>
+                            </div>
+                            <div class="flex gap-4">
+                                <button id="copyBtn" class="text-[10px] font-bold text-slate-500 hover:text-blue-400 transition-colors uppercase">Copy</button>
+                                <button id="downloadBtn" class="text-[10px] font-bold text-slate-500 hover:text-blue-400 transition-colors uppercase">Download</button>
+                            </div>
+                        </div>
+                        <textarea id="codeOutput" 
+                            class="flex-grow bg-slate-950/60 p-6 text-sm code-font text-blue-300 focus:outline-none resize-none custom-scrollbar"
+                            placeholder="Protected code will appear here..."
+                            readonly
+                            spellcheck="false"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="space-y-12">
+            <div class="text-center space-y-4">
+                <h2 class="text-3xl font-bold">Why Use Lua Guard?</h2>
+                <p class="text-slate-400">Engineered for security, designed for developers.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="feature-card p-8 rounded-2xl space-y-4">
+                    <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center text-blue-400 text-xl">
+                        <i class="fas fa-user-secret"></i>
+                    </div>
+                    <h4 class="text-xl font-bold">Identity Shadowing</h4>
+                    <p class="text-sm text-slate-400">Automatically renames all local variables and functions to high-entropy barcode strings that are impossible to read.</p>
+                </div>
+                <div class="feature-card p-8 rounded-2xl space-y-4">
+                    <div class="w-12 h-12 bg-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-400 text-xl">
+                        <i class="fas fa-eye-slash"></i>
+                    </div>
+                    <h4 class="text-xl font-bold">Byte Encoding</h4>
+                    <p class="text-sm text-slate-400">Converts all string literals into raw byte sequences. This hides secret keys and API endpoints from standard search tools.</p>
+                </div>
+                <div class="feature-card p-8 rounded-2xl space-y-4">
+                    <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center text-purple-400 text-xl">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h4 class="text-xl font-bold">Executor Optimized</h4>
+                    <p class="text-sm text-slate-400">Our minifier is designed to compress code without triggering the "Tokenization Skipped" warnings in modern Roblox executors.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="space-y-2">
+                <div class="flex items-center gap-2 opacity-50">
+                    <i class="fas fa-shield-halved"></i>
+                    <span class="font-bold">Lua Guard</span>
+                </div>
+                <p class="text-xs text-slate-500">© 2023 Lua Guard. Built for the Roblox Developer Community.</p>
+            </div>
+            <div class="flex gap-6 text-slate-400 text-sm">
+                <a href="#" class="hover:text-blue-400 transition-colors">Terms</a>
+                <a href="#" class="hover:text-blue-400 transition-colors">Privacy</a>
+                <a href="#" class="hover:text-blue-400 transition-colors">Discord</a>
+                <a href="#" class="hover:text-blue-400 transition-colors">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Roblox Luau Obfuscation Engine ---
+        class RobloxObfuscator {
+            constructor() {
+                this.reserved = new Set([
+                    'and', 'break', 'do', 'else', 'elseif', 'end', 'false', 'for', 'function', 'if',
+                    'in', 'local', 'nil', 'not', 'or', 'repeat', 'return', 'then', 'true', 'until', 'while',
+                    'print', 'warn', 'error', 'wait', 'spawn', 'delay', 'task', 'game', 'workspace', 'script',
+                    'Enum', 'Vector3', 'Color3', 'Instance', 'getfenv', 'setfenv', 'loadstring', 'require',
+                    'tick', 'time', 'typeof', 'unpack', 'pairs', 'ipairs', 'next', 'math', 'string', 'table',
+                    'coroutine', 'debug', 'os', 'utf8', 'SharedTable', 'pcall', 'xpcall', 'select', 'rawequal',
+                    'rawget', 'rawset', 'rawlen', 'newproxy', 'getmetatable', 'setmetatable', 'type', 'assert',
+                    'self', 'owner', 'DataModel', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService',
+                    'ServerStorage', 'StarterGui', 'StarterPack', 'StarterPlayer', 'Teams', 'SoundService',
+                    'Chat', 'LocalizationService', 'TestService', 'TweenService', 'RunService', 'UserInputService',
+                    'HttpService', 'Debris', 'TeleportService', 'GuiService', 'ContextActionService', 'RaycastParams',
+                    'GetService', 'FindFirstChild', 'WaitForChild', 'Connect', 'FireServer', 'InvokeServer'
+                ]);
+            }
+
+            generateId() {
+                const chars = "Il";
+                let id = "";
+                for(let i=0; i<10; i++) id += chars[Math.floor(Math.random() * chars.length)];
+                return "_" + id;
+            }
+
+            // Correct String Encoding for Luau (\ddd format)
+            encodeString(str) {
+                const content = str.slice(1, -1);
+                if (content.length === 0) return str;
+                let result = "";
+                for(let i=0; i<content.length; i++) {
+                    result += "\\" + content.charCodeAt(i).toString().padStart(3, '0');
+                }
+                return `"${result}"`;
+            }
+
+            obfuscate(code, settings) {
+                let output = code;
+
+                // 1. Extract and Protect Strings
+                const strings = [];
+                output = output.replace(/(["'])(?:(?=(\\?))\2.)*?\1|\[\[[\s\S]*?\]\]/g, (match) => {
+                    const id = `__LUA_STR_${strings.length}__`;
+                    strings.push(match);
+                    return id;
+                });
+
+                // 2. Variable Renaming
+                if (settings.varRename) {
+                    const varMap = new Map();
+                    // Match local variable names and local function names separately to be safe
+                    // Regex looks for 'local name' or 'local function name'
+                    const localMatches = output.matchAll(/\blocal\s+(?:function\s+)?([a-zA-Z0-9_]+)/g);
+                    const namesToRename = new Set();
+                    
+                    for (const match of localMatches) {
+                        const name = match[1];
+                        if (name && !this.reserved.has(name) && isNaN(name[0])) {
+                            namesToRename.add(name);
+                        }
+                    }
+
+                    // Sort by length descending to prevent partial replacements (e.g., 'plr' and 'plrCharacter')
+                    const sortedNames = Array.from(namesToRename).sort((a, b) => b.length - a.length);
+                    sortedNames.forEach(name => {
+                        const newId = this.generateId();
+                        varMap.set(name, newId);
+                        // Safe boundary check: not preceded by . or : (member access)
+                        const reg = new RegExp('(?<![.:])\\b' + name + '\\b', 'g');
+                        output = output.replace(reg, newId);
+                    });
+                }
+
+                // 3. Number Hexification
+                if (settings.numHex) {
+                    output = output.replace(/(?<![a-zA-Z0-9_])\b\d+(\.\d+)?\b/g, (match) => {
+                        const num = parseFloat(match);
+                        if (isNaN(num) || match.includes('.')) return match;
+                        return "0x" + num.toString(16).toUpperCase();
+                    });
+                }
+
+                // 4. Restore and Encode Strings
+                output = output.replace(/__LUA_STR_(\d+)__/g, (match, index) => {
+                    const original = strings[parseInt(index)];
+                    return settings.stringEncode ? this.encodeString(original) : original;
+                });
+
+                // 5. Wrap in Anonymous function
+                if (settings.wrapper) {
+                    // Space-padded to prevent ambiguous syntax errors at the start of scripts
+                    output = `(function(...) \n${output}\n end)(...)`;
+                }
+
+                // 6. Minification
+                if (settings.minify) {
+                    // Remove comments
+                    output = output.replace(/--\[\[[\s\S]*?\]\]/g, '').replace(/--.*$/gm, '');
+                    
+                    // Add spaces around keywords
+                    const keywords = ['local', 'function', 'then', 'do', 'else', 'elseif', 'return', 'end', 'and', 'or', 'not', 'if', 'while', 'for', 'in', 'repeat', 'until'];
+                    keywords.forEach(kw => {
+                        const reg = new RegExp('\\b' + kw + '\\b', 'g');
+                        output = output.replace(reg, ' ' + kw + ' ');
+                    });
+
+                    output = output.replace(/\s+/g, ' ').trim();
+                    
+                    // Safe line breaks (Executor Optimization)
+                    // We add a newline after 'end' to help executor parsers
+                    output = output.replace(/\bend\b/g, 'end\n');
+                }
+
+                // 7. Watermark
+                output = `--[[ Protected by Lua Guard ]]\n\n` + output;
+
+                return output;
+            }
+        }
+
+        // --- UI Handlers ---
+        const obs = new RobloxObfuscator();
+        const input = document.getElementById('codeInput');
+        const output = document.getElementById('codeOutput');
+        const btn = document.getElementById('obfuscateBtn');
+        const loader = document.getElementById('loader');
+        const icon = document.getElementById('btnIcon');
+        const btnText = document.getElementById('btnText');
+
+        input.addEventListener('input', () => {
+            document.getElementById('statChars').textContent = input.value.length.toLocaleString();
+        });
+
+        btn.addEventListener('click', async () => {
+            if (!input.value.trim()) return;
+
+            // UI State
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+            icon.classList.add('hidden');
+            btnText.textContent = "Processing...";
+
+            // Delay for "harder" effect
+            await new Promise(r => setTimeout(r, 600));
+
+            try {
+                const settings = {
+                    varRename: document.getElementById('varRename').checked,
+                    stringEncode: document.getElementById('stringEncode').checked,
+                    numHex: document.getElementById('numHex').checked,
+                    wrapper: document.getElementById('wrapper').checked,
+                    minify: document.getElementById('minify').checked
+                };
+
+                output.value = obs.obfuscate(input.value, settings);
+                
+                btnText.textContent = "Success!";
+                setTimeout(() => {
+                    btnText.textContent = "Obfuscate Script";
+                    loader.classList.add('hidden');
+                    icon.classList.remove('hidden');
+                    btn.disabled = false;
+                }, 1500);
+
+            } catch (err) {
+                console.error(err);
+                output.value = "-- Error: " + err.message;
+                btnText.textContent = "Failed";
+                btn.disabled = false;
+                loader.classList.add('hidden');
+                icon.classList.remove('hidden');
+            }
+        });
+
+        // Utilities
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            if (!output.value) return;
+            navigator.clipboard.writeText(output.value);
+            const btn = document.getElementById('copyBtn');
+            btn.textContent = "Copied!";
+            setTimeout(() => btn.textContent = "Copy", 2000);
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            if (!output.value) return;
+            const blob = new Blob([output.value], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'guarded_script.lua';
+            a.click();
+        });
+
+        document.getElementById('sampleBtn').addEventListener('click', () => {
+            input.value = `-- Advanced Roblox Sample
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local function onMessage(msg)
+    if msg == "hello" then
+        print("Hello from " .. LocalPlayer.Name)
+    end
+end
+
+LocalPlayer.Chatted:Connect(onMessage)
+
+local secretKey = 99281
+print("System loaded with key: " .. secretKey)`;
+            document.getElementById('statChars').textContent = input.value.length.toLocaleString();
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            input.value = "";
+            output.value = "";
+            document.getElementById('statChars').textContent = "0";
+        });
+    </script>
+</body>
+</html>
